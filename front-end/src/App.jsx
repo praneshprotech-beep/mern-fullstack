@@ -15,6 +15,7 @@ import Edit from "./components/Edit"
 import Help from "./components/Help" 
 import Login from "./components/Login"
 import Logout from "./components/Logout"  
+import Crash from "./pages/Crash"
 
 const App = () => {
   return (
@@ -32,6 +33,7 @@ const App = () => {
           <Route path="/help" element={<Help />} />
           <Route path="/login" element={<Login />} />
           <Route path="/logout" element={<Logout />} />
+          <Route path="/crash" element={<Crash />} />
 
         </Routes>
   
