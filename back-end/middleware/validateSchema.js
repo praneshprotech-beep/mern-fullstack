@@ -11,12 +11,12 @@ function validateSchema(req,res,next) {
 
     }
 
-    if(name.trim==""|| email.trim==""||department.trim==""||age<18 || age>50)
+    if(name.trim()==""|| email.trim()==""||department.trim()==""||age<18 || age>50)
     {
         return res.json({
             message:"invalid input"
         })
     }
-
+    next();
 }
 export default validateSchema;

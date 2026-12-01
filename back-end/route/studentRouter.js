@@ -1,13 +1,13 @@
 import express from "express";
-import { getStudents, addStudent, getIdStudent, updateStudent, deleteStudent } 
-from "../controller/studentController.js ";
-import validateSchema from "../middleware/validateSchema";
+import { getAllStudents, addStudent, getStudentById, updateStudentById, deleteStudent } 
+from "../controller/StudentController.js";
+import validateSchema from "../middleware/validateSchema.js";
 
 const router = express.Router();
-router.get("/", getStudents);
+router.get("/", getAllStudents);
 router.post("/", validateSchema,addStudent);
-router.get("/:id", getIdStudent);
-router.put("/:id", validateSchema,updateStudent);
+router.get("/:id", getStudentById);
+router.put("/:id", validateSchema,updateStudentById);
 router.delete("/:id", deleteStudent);
 
 

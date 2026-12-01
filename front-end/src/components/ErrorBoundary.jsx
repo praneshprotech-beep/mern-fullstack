@@ -6,10 +6,6 @@ class ErrorBoundary extends Component {
     static getDerivedStateFromError() {
         return { hasError: true };
     }
-
-    componentDidCatch(error) {
-        console.error(error);
-    }
 render() {
     if (this.state.hasError) {
         return (
