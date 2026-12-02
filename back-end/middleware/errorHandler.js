@@ -1,15 +1,8 @@
-
 const errorHandler = (err,req,res,next) => {
-    console.log(err.message)
+  console.log(err.message)
+  const statusCode = err.statusCode || err.status || (err.name === "MulterError" ? 400 : 500);
 
-    const statusCode = err.message || 500;
-
-    res.status(statusCode).json({
-        "Message" : err.message || "Internal Server Erro",
-        "Success" : false
-    })
- 
-
+  res.status(statusCode).json({message:err.message||"internal server error",success:false})
 }
 
 export default errorHandler

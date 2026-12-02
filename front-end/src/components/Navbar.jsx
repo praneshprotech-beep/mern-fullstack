@@ -10,7 +10,9 @@ function Navbar() {
      </div>
      <div className="flex items-center gap-3 text-xl">
       <Link to="/login" className="  border-2 bg-yellow-500 px-1">Login</Link>
-      <Link to="/logout" className="  border-2 bg-yellow-500 px-1">Logout</Link></div>
+      <Link to="/logout" className="  border-2 bg-yellow-500 px-1">Logout</Link>
+      <Link to="/register" className="  border-2 bg-yellow-500 px-1">Register</Link>
+      </div>
     </nav>
   );
 }
