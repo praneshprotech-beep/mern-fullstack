@@ -1,6 +1,8 @@
 import Student from "../model/Student.js";
 import bcrypt from "bcrypt";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import jwt from "jsonwebtoken";
+
 
 export const getAllStudents = async (req, res, next) => {
     try {const students = await Student.find();
@@ -113,4 +115,69 @@ export const registerStudent = async (req, res, next) => {
         }
         next(error);
     }
+};
+//Student Login
+export const loginStudent=async(req,res)=>{
+  try{
+    const student=await Student.findOne({
+      email:req.body.email
+    }).select("+password");
+  
+  if(!student)
+  {
+    return res.status(404).json({
+      message:"Student not found"
+    });
+  }
+  const  isMatch=await bcrypt.compare(
+    req.body.password,
+    student.password
+  );
+  if(!isMatch)
+  {
+    return res.status(401).json({
+      message:"Invalid password"
+    });
+  }
+  //create JWT token
+  const token=jwt.sign(
+    {id:student._id,
+    name:student.name,
+    role: student.role},
+    process.env.JWT_SECRET,
+    {expiresIn:"1d"}
+  );
+  //stores iin httponly cookie
+  res.cookie("token",token,
+  {
+    httpOnly:true,
+    secure:process.env.NODE_ENV==="production",
+    sameSite:"lax",
+    maxAge:24*60*60*1000
+  });
+  res.json({
+    success:true,
+    message:"Login successful"
+  });
+}
+catch(error)
+{
+  console.log("Login error:",error.message?.data);
+  alert(error.response?.data?.message||"Login failed");
+}
+};
+
+//Get student profile
+export const getStudentProfile=async(req,res)=>{
+  try{
+    const student=await Student.findById(req.user.id).select("-password");
+    res.json({
+      sucess:true,
+      student
+    });
+  } catch(error){
+    res.status(500).json({
+      message:error.message
+    });
+  }
 };

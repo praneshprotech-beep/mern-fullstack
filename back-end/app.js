@@ -3,16 +3,21 @@
     import helmet from "helmet";
     import errorHandler from "./middleware/errorHandler.js";
     import studentRouter from "./route/studentRouter.js";
+    import cookieParser from "cookie-parser";
     import cors from "cors";
     
     
     const app = express();
     app.use(cors({
-        origin: "http://localhost:5173"
+        origin: "http://localhost:5173",
+        credentials:true
     }));
     
     //readb json dta from request body
     app.use(express.json());
+
+    // Read cookies from request headers
+    app.use(cookieParser());
     
     //add security headers
     app.use(helmet());
