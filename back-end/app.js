@@ -5,7 +5,8 @@
     import studentRouter from "./route/studentRouter.js";
     import cookieParser from "cookie-parser";
     import cors from "cors";
-    
+    import aiRouter from "./route/aiRouter.js";
+
     
     const app = express();
     app.use(cors({
@@ -15,6 +16,9 @@
     
     //readb json dta from request body
     app.use(express.json());
+
+    //aiRouter 
+    app.use("/api/ai",aiRouter)
 
     // Read cookies from request headers
     app.use(cookieParser());

@@ -5,29 +5,30 @@ import { getAllStudents, addStudent, getStudentById, updateStudentById,
      loginStudent } from "../controllers/studentController.js";
 import upload from "../middleware/upload.js";
 import validateSchema from "../middleware/validateSchema.js";
+import roleMiddleware from "../middleware/roleMiddleware.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+
 
 
  
 
 const router = express.Router();
-router.get("/", getAllStudents);
-router.post("/", upload.single("file"), validateSchema, addStudent);
 router.post("/register", registerStudent);
 router.post("/login", loginStudent);
-router.get("/profile",authMiddleware,getStudentProfile);
-router.get("/:id", getStudentById);
-router.put("/:id", validateSchema, updateStudentById);
-router.delete("/:id", deleteStudent);
-// router.post("/upload", upload.single("file"), (req, res) => {
-//     if (!req.file) {
-//         return res.status(400).json({ message: "No file uploaded" });
-//     }else{
-//         return res.status(200).json({ message: "File uploaded successfully",
-//             file: req.file }); 
-//     }
-    
-// })
+router.get("/profile", authMiddleware, getStudentProfile);
+
+router.get("/", authMiddleware, roleMiddleware("admin", "student"), getAllStudents);
+router.post(
+    "/",
+    authMiddleware,
+    roleMiddleware("admin"),
+    upload.single("file"),
+    validateSchema,
+    addStudent
+);
+router.get("/:id", authMiddleware, roleMiddleware("admin", "student"), getStudentById);
+router.put("/:id", authMiddleware, roleMiddleware("admin", "student"), validateSchema, updateStudentById);
+router.delete("/:id", authMiddleware, roleMiddleware("admin", "student"), deleteStudent);
 
 export default router;
 

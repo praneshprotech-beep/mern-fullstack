@@ -17,6 +17,7 @@ import Login from "./components/Login"
 import Logout from "./components/Logout"  
 import Crash from "./pages/Crash"
 import Register from "./pages/Register"
+import AiChat from "./components/AiChat"
 
 const App = () => {
   return (
@@ -36,6 +37,7 @@ const App = () => {
           <Route path="/logout" element={<Logout />} />
           <Route path="/logout" element={<Logout />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/ai" element={<AiChat />} />
 
         </Routes>
   

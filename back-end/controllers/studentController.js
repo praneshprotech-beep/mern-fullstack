@@ -28,6 +28,7 @@ export const addStudent = async (req, res, next) => {
             email: req.body.email,
             department: req.body.department,
             age: req.body.age,
+            password: await bcrypt.hash(req.body.password, 10),
             imageUrl: imageUrl,
             imagePublicId: imagePublicId
         });
@@ -96,16 +97,16 @@ export const registerStudent = async (req, res, next) => {
         ) {
             return res.status(400).json({ message: "Invalid registration details" });
         }
-
+        // covert plain password to hash
         const hashedPassword = await bcrypt.hash(password, 10);
-
+        // save student in mongoDB
         const student = await Student.create({
             name: name.trim(),
             email: email.trim().toLowerCase(),
             department: department.trim(),
             age: numericAge,
             password: hashedPassword,
-            role: "student"
+            role: "admin"
         });
 
         return res.status(201).json({ message: "Registration successful" });

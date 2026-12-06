@@ -25,7 +25,7 @@ const studentSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['student', 'admin'],
+        enum: ['admin', 'student'],
         default: "student"
     },
     imageUrl:{

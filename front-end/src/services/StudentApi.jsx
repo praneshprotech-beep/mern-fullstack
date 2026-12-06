@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/students";
+const API_BASE_URL = "http://localhost:5000/api";
+const API_URL = `${API_BASE_URL}/students`;
 
 
 //GET ALL students
@@ -41,7 +42,10 @@ export const getProfile = async () => {
     const response = await axios.get(`${API_URL}/profile`, { withCredentials: true});
     return response.data;
 }
-
+export const askAi=async(question)=>{
+    try{const response=await axios.post(`${API_BASE_URL}/ai/ask`,{question})
+        return response.data}
+    catch(error) {throw new Error(error.response?.data?.message || "Cannot get AI response")}}
 
 
 
