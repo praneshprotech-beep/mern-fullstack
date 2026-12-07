@@ -1,20 +1,50 @@
-
-import dns from "node:dns";
-
-dns.setServers(["8.8.8.8","8.8.4.4"]);
+import dns from "dns";
 import dotenv from "dotenv";
-dotenv.config();
-import connectDB from "./config/db.js";
 import app from "./app.js";
+import connectDB from "./config/db.js";
+import socketAuth from "./middleware/socketAuth.js";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+
+
+dotenv.config();
+
+dns.setDefaultResultOrder("ipv4first");
+
 const PORT = process.env.PORT;
-const startServer = async () => {
-    
+
+// Create HTTP server
+const httpServer = createServer(app);
+
+// Attach Socket.IO to HTTP server
+const io = new Server(httpServer, {
+  cors: {
+    origin: "http://localhost:5173",
+    credentials: true,
+  },
+});
+
+io.use(socketAuth)
+
+
+io.on("connection", (socket) => {
+  console.log("New client connected:", socket.id);
+
+  socket.on("disconnect", () => {
+    console.log("Client disconnected:", socket.id);
+  });
+});
+
+async function startServer() {
+  try {
     await connectDB();
 
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-
+    httpServer.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
     });
-};
-startServer();
+  } catch (error) {
+    console.error(error);
+  }
+}
 
+startServer();

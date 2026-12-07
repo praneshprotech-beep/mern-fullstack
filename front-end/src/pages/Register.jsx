@@ -2,7 +2,6 @@ import { useState } from "react";
 import { registerStudent } from "../services/StudentApi";
 
 function Register() {
-
     const [form, setForm] = useState({
         name: "",
         email: "",
@@ -10,6 +9,8 @@ function Register() {
         age: "",
         password: ""
     });
+    const [errorMessage, setErrorMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleChange = (e) => {
         setForm({
@@ -20,12 +21,22 @@ function Register() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setErrorMessage("");
+        setIsSubmitting(true);
 
         try{
             await registerStudent(form);
             alert("Registration successful");
         }catch (error) {
-            alert(error.response?.data?.message || "Registration failed");
+            setErrorMessage(
+                error.response?.data?.message ||
+                (error.request
+                    ? "Could not reach the server. Make sure the backend is running on port 5000."
+                    : error.message) ||
+                "Registration failed"
+            );
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -44,14 +55,17 @@ function Register() {
                 <input name="department" placeholder="Department" value={form.department}
                 onChange={handleChange} required />
 
-                <input name="age" type="number" placeholder="Age" value={form.age}
+                <input name="age" type="number" min="18" max="50" placeholder="Age (18-50)" value={form.age}
                 onChange={handleChange} required />
 
                 <input name="password" type="password" placeholder="Password" value={form.password}
                 onChange={handleChange} required />
 
-                <button type="submit">Register</button>
+                <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Registering..." : "Register"}
+                </button>
             </form>
+            {errorMessage && <p role="alert">{errorMessage}</p>}
         </div>
     )
 };

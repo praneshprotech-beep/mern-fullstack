@@ -2,11 +2,13 @@ import Student from "../model/Student.js";
 import bcrypt from "bcrypt";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import jwt from "jsonwebtoken";
+import logger from "../utils/logger.js";
 
 
 export const getAllStudents = async (req, res, next) => {
     try {const students = await Student.find();
         res.status(200).json(students);
+        logger.info(`Student fetched successfully`);
     } catch (error) {
         next(error);
     }
@@ -36,6 +38,7 @@ export const addStudent = async (req, res, next) => {
             return res.status(400).json({ message: "Failed to create student" });
         } else {
             return res.status(201).json({ message: "Student created successfully", student });
+                logger.info(`Student created successfully: ${student._id}`);
         }
     }catch (err) {
         res.status(500).json({ message: "Internal server error", error: err.message });
@@ -59,6 +62,7 @@ export const updateStudentById = async (req, res, next) => {
             return res.status(404).json({ message: "Student not found" });
         }
         res.status(200).json(student);
+            logger.info(`Student updated successfully: ${student._id}`);
     } catch (error) {
         next(error);
     }
@@ -70,6 +74,7 @@ export const deleteStudent = async (req, res, next) => {
         if (!student) {
             return res.status(404).json({ message: "Student not found" });
         }
+        logger.info(`Student deleted successfully: ${student._id}`);
         res.status(200).json({ message: "Student deleted successfully" });
     } catch (error) {
         next(error);
@@ -108,7 +113,7 @@ export const registerStudent = async (req, res, next) => {
             password: hashedPassword,
             role: "admin"
         });
-
+        logger.info(`Student registered successfully: ${student._id}`);
         return res.status(201).json({ message: "Registration successful" });
     }catch (error) {
         if (error.code === 11000) {
@@ -140,6 +145,12 @@ export const loginStudent=async(req,res)=>{
       message:"Invalid password"
     });
   }
+  //Record successful login
+  logger.info("Student logged in", {
+    studentId: student
+  })
+
+
   //create JWT token
   const token=jwt.sign(
     {id:student._id,
@@ -160,6 +171,7 @@ export const loginStudent=async(req,res)=>{
     success:true,
     message:"Login successful"
   });
+      logger.info(`Student logged in successfully: ${student._id}`);
 }
 catch(error)
 {
@@ -176,8 +188,10 @@ export const getStudentProfile=async(req,res)=>{
       sucess:true,
       student
     });
+        logger.info(`Student viewed profile successfully: ${student._id}`);
   } catch(error){
     res.status(500).json({
+
       message:error.message
     });
   }
