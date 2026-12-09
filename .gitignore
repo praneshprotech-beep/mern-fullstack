@@ -1,8 +1,11 @@
 node_modules/
-dist/
-dist-ssr/
 .env
 .env.*
-*.local
-*.log
+!.env.example
+dist/
+dist-ssr/
+coverage/
+logs/
+uploads/
 .DS_Store
+.vercel/

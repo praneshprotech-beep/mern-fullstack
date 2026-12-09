@@ -2,7 +2,7 @@ import express from "express";
 import { getAllStudents, addStudent, getStudentById, updateStudentById,
      deleteStudent,
      registerStudent, getStudentProfile ,
-     loginStudent } from "../controllers/studentController.js";
+     loginStudent, logoutStudent } from "../controllers/studentController.js";
 import upload from "../middleware/upload.js";
 import validateSchema from "../middleware/validateSchema.js";
 import roleMiddleware from "../middleware/roleMiddleware.js";
@@ -15,6 +15,7 @@ import authMiddleware from "../middleware/authMiddleware.js";
 const router = express.Router();
 router.post("/register", registerStudent);
 router.post("/login", loginStudent);
+router.post("/logout", logoutStudent);
 router.get("/profile", authMiddleware, getStudentProfile);
 
 router.get("/", authMiddleware, roleMiddleware("admin", "student"), getAllStudents);

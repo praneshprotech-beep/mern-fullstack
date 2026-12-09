@@ -1,54 +1,113 @@
+import { useCallback, useEffect, useState } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
-import Footer from "./components/Footer";
+import Toast from "./components/Toast";
 import DashBoard from "./pages/DashBoard";
-// import { Login } from "./pages/Login";
-// import Counter from "./components/Counter";
-// import UserInput from "./components/UserInput";
-import StudentCard from "./components/StudentCard";
-import { Route,Routes } from "react-router-dom";
-import About from "./components/About"
-import Students from "./components/Students"
-import Settings from "./components/Settings"
-import File from "./components/File"
-import Edit from "./components/Edit"
-import Help from "./components/Help" 
-import Login from "./components/Login"
-import Logout from "./components/Logout"  
-import Crash from "./pages/Crash"
-import Register from "./pages/Register"
-import AiChat from "./components/AiChat"
+import Login from "./components/Login";
+import Register from "./pages/Register";
+import Students from "./components/Students";
+import StudentFormPage from "./pages/StudentFormPage";
+import StudentProfile from "./pages/StudentProfile";
+import Settings from "./components/Settings";
+import AiChat from "./components/AiChat";
+import { getProfile, logoutStudent } from "./services/StudentApi";
 
-const App = () => {
+function AuthenticatedLayout({ profile, onToast, onLogout }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   return (
-    <div>
-      <Navbar />
-      <div className="flex flex-wrap 2xl:flex-nowrap">
-        <Sidebar />
-        <Routes>
-          <Route path="/" element={<DashBoard />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/students" element={<Students />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/file" element={<File />} />
-          <Route path="/edit" element={<Edit />} />
-          <Route path="/help" element={<Help />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/logout" element={<Logout />} />
-          <Route path="/logout" element={<Logout />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/ai" element={<AiChat />} />
-
-        </Routes>
-  
-        {/* <Counter />
-        <Login />
-        <UserInput />*/}
-        <StudentCard /> 
+    <div className="app-shell">
+      <Navbar
+        profile={profile}
+        onToast={onToast}
+        onLogout={onLogout}
+        onMenu={() => setSidebarOpen(true)}
+        onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
+        sidebarCollapsed={sidebarCollapsed}
+      />
+      <div className="workspace">
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          mobileOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          profile={profile}
+        />
+        <main className="main-content">
+          <Outlet context={{ profile, onToast }} />
+        </main>
       </div>
-      <Footer />
     </div>
   );
-};
+}
 
-export default App;
+function ProtectedRoutes({ profile, loading }) {
+  const location = useLocation();
+  if (loading) {
+    return <div className="app-loading"><span className="spinner" /> Loading your workspace…</div>;
+  }
+  if (!profile) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+  return <Outlet />;
+}
+
+export default function App() {
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [toast, setToast] = useState(null);
+  const notify = useCallback((message, type = "success") => {
+    setToast({ message, type, id: Date.now() });
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    try {
+      const response = await getProfile();
+      setProfile(response.student);
+      return response.student;
+    } catch {
+      setProfile(null);
+      return null;
+    }
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    await logoutStudent();
+    setProfile(null);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getProfile()
+      .then((response) => { if (active) setProfile(response.student); })
+      .catch(() => { if (active) setProfile(null); })
+      .finally(() => { if (active) setProfileLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <>
+      <Routes>
+        <Route
+          path="/login"
+          element={<Login profile={profile} onLogin={refreshProfile} onToast={notify} />}
+        />
+        <Route path="/register" element={<Register onToast={notify} />} />
+        <Route element={<ProtectedRoutes profile={profile} loading={profileLoading} />}>
+          <Route element={<AuthenticatedLayout profile={profile} onToast={notify} onLogout={handleLogout} />}>
+            <Route path="/" element={<DashBoard />} />
+            <Route path="/students" element={<Students />} />
+            <Route path="/students/new" element={<StudentFormPage />} />
+            <Route path="/students/:id" element={<StudentProfile />} />
+            <Route path="/students/:id/edit" element={<StudentFormPage />} />
+            <Route path="/ai" element={<AiChat />} />
+            <Route path="/settings" element={<Settings profile={profile} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Route>
+      </Routes>
+      {toast && <Toast key={toast.id} toast={toast} onClose={() => setToast(null)} />}
+    </>
+  );
+}

@@ -1,19 +1,119 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
+import {
+  BarChart3,
+  Bot,
+  BookOpen,
+  CalendarDays,
+  LayoutDashboard,
+  Settings2,
+  UsersRound,
+  UserRoundPlus,
+  X,
+} from "lucide-react";
 
-const Sidebar = () => {
+const primaryLinks = [
+  { label: "Overview", to: "/", icon: LayoutDashboard },
+  { label: "Students", to: "/students", icon: UsersRound },
+];
+
+const unavailableLinks = [
+  { label: "Attendance", icon: CalendarDays },
+  { label: "Courses", icon: BookOpen },
+  { label: "Reports", icon: BarChart3 },
+];
+
+export default function Sidebar({ collapsed, mobileOpen, onClose, profile }) {
   return (
-    <div className="h-150 w-48 shrink-0 bg-gray-200 p-5 flex flex-col">
-      <h2 className="font-bold">Menu</h2>
-      <Link to="/" className="mt-3 border-gray-300 border-b bg-red text-white">Dashboard</Link>
-      <Link to="/about" className="mt-3 border-gray-300 border-b bg-red-500 text-white">About</Link>
-      <Link to="/students" className="mt-3 border-gray-300 border-b bg-red-500 text-white">Students</Link>
-      <Link to="/settings"className="mt-3 border-gray-300 border-b bg-red-500 text-white">Settings</Link>
-      <Link to="/crash"className="mt-3 border-gray-300 border-b bg-red-500 text-white">Crash Test</Link>
-      <Link to="/ai"className="mt-3 border-gray-300 border-b bg-red-500 text-white">AiChat</Link>
-
-
-    </div>
+    <>
+      <button
+        className={`sidebar-scrim ${mobileOpen ? "is-visible" : ""}`}
+        type="button"
+        aria-label="Close navigation"
+        onClick={onClose}
+      />
+      <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "sidebar-open" : ""}`}>
+        <div className="sidebar-mobile-head">
+          <span>Workspace</span>
+          <button className="icon-button" type="button" aria-label="Close navigation" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        <div className="sidebar-label">WORKSPACE</div>
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          {primaryLinks.map(({ label, to, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              aria-label={label}
+              title={collapsed ? label : undefined}
+              className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}
+              onClick={onClose}
+            >
+              <Icon size={18} strokeWidth={1.8} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+          {profile?.role === "admin" && (
+            <NavLink
+              to="/students/new"
+              aria-label="Add student"
+              title={collapsed ? "Add student" : undefined}
+              className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}
+              onClick={onClose}
+            >
+              <UserRoundPlus size={18} strokeWidth={1.8} />
+              <span>Add student</span>
+            </NavLink>
+          )}
+        </nav>
+        <div className="sidebar-label sidebar-section-label">ACADEMIC</div>
+        <nav className="sidebar-nav" aria-label="Academic navigation">
+          {unavailableLinks.map(({ label, icon: Icon }) => (
+            <button
+              className="nav-link nav-link-unavailable"
+              key={label}
+              type="button"
+              disabled
+              aria-label={label}
+              title={`${label} is not available in the current backend`}
+            >
+              <Icon size={18} strokeWidth={1.8} />
+              <span>{label}</span>
+              <span className="nav-soon">N/A</span>
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-label sidebar-section-label">TOOLS</div>
+        <nav className="sidebar-nav" aria-label="Tools navigation">
+          <NavLink
+            to="/ai"
+            aria-label="AI assistant"
+            title={collapsed ? "AI assistant" : undefined}
+            className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}
+            onClick={onClose}
+          >
+            <Bot size={18} strokeWidth={1.8} />
+            <span>AI assistant</span>
+          </NavLink>
+        </nav>
+        <div className="sidebar-bottom">
+          <NavLink
+            to="/settings"
+            aria-label="Settings"
+            title={collapsed ? "Settings" : undefined}
+            className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}
+            onClick={onClose}
+          >
+            <Settings2 size={18} strokeWidth={1.8} />
+            <span>Settings</span>
+          </NavLink>
+          <div className="sidebar-note">
+            <span className="status-dot" />
+            <span>Connected to student records</span>
+          </div>
+        </div>
+      </aside>
+    </>
   );
-};
-
-export default Sidebar;
+}

@@ -1,9 +1,11 @@
 import { io } from "socket.io-client";
 
 // Connect React to backend
-const socket = io("http://localhost:5000", {
+const socket = io(import.meta.env.VITE_SOCKET_URL, {
   withCredentials: true,
+  autoConnect: false
 });
+
 socket.on("connect", () => {
       console.log("Connected to server with ID:", socket.id);
     });

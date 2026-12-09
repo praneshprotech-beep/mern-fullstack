@@ -10,7 +10,7 @@
     
     const app = express();
     app.use(cors({
-        origin: "http://localhost:5173",
+        origin: process.env.CLIENT_URL,
         credentials:true
     }));
     
@@ -30,12 +30,19 @@
     //simple api endpoint
     app.get("/api/student",(req,res)=> {
         res.json({
-            "message": "Student API Routes"
+            message: "Student API Routes"
         })
     })
-    app.get("/api/test",(req,res,next)=>{
+    app.get("/api/test",(req, res,next)=>{
         next(new Error("Demo Erro"))
     })
+    app.get("/health", (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "Backend is running"
+        });
+    });
+
     app.use(errorHandler)
     export default app;
     

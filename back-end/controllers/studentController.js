@@ -4,6 +4,12 @@ import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import jwt from "jsonwebtoken";
 import logger from "../utils/logger.js";
 
+const authCookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/"
+});
 
 export const getAllStudents = async (req, res, next) => {
     try {const students = await Student.find();
@@ -162,9 +168,9 @@ export const loginStudent=async(req,res)=>{
   //stores iin httponly cookie
   res.cookie("token",token,
   {
-    httpOnly:true,
-    secure:process.env.NODE_ENV==="production",
-    sameSite:"lax",
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
     maxAge:24*60*60*1000
   });
   res.json({
@@ -178,6 +184,14 @@ catch(error)
   console.log("Login error:",error.message?.data);
   alert(error.response?.data?.message||"Login failed");
 }
+};
+
+export const logoutStudent = (req, res) => {
+  res.clearCookie("token", authCookieOptions());
+  res.status(200).json({
+    success: true,
+    message: "Logout successful"
+  });
 };
 
 //Get student profile
