@@ -1,7 +1,8 @@
 import { io } from "socket.io-client";
+import API_ORIGIN from "./apiConfig";
 
 // Connect React to backend
-const socket = io(import.meta.env.BACKEND_URL, {
+const socket = io(API_ORIGIN || undefined, {
   withCredentials: true,
   autoConnect: false
 });

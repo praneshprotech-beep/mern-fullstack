@@ -1,6 +1,6 @@
 import axios from "axios";
+import { API_BASE_URL } from "./apiConfig";
 
-const API_BASE_URL =`${import.meta.env.BACKEND_URL} /api/students`;
 const API_URL = `${API_BASE_URL}/students`;
 const requestConfig = { withCredentials: true };
 
