@@ -6,11 +6,12 @@
     import cookieParser from "cookie-parser";
     import cors from "cors";
     import aiRouter from "./route/aiRouter.js";
+    import clientOrigin from "./config/clientOrigin.js";
 
     
     const app = express();
     app.use(cors({
-        origin: process.env.CLIENT_URL,
+        origin: clientOrigin,
         credentials:true
     }));
     

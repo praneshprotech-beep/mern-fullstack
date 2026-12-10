@@ -1,6 +1,7 @@
 import dns from "dns";
 import dotenv from "dotenv";
 import app from "./app.js";
+import clientOrigin from "./config/clientOrigin.js";
 import connectDB from "./config/db.js";
 import socketAuth from "./middleware/socketAuth.js";
 import { createServer } from "node:http";
@@ -19,7 +20,7 @@ const httpServer = createServer(app);
 // Attach Socket.IO to HTTP server
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL,
+    origin: clientOrigin,
     credentials: true,
   },
 });
