@@ -1,0 +1,44 @@
+name: MernFullstack AI CI
+
+on:
+  push:
+    branches: - main
+  pull_request:
+    branches: - main
+
+jobs:
+  #1.Frontend build
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: front-end
+
+    steps:
+      - name: Get project code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+              uses:actions/setup
+
+        with:
+          node-version: 29
+          cache: npm
+          cache-dependency-path: front-end/package-lock.json
+
+      - name: Install frontend pakages
+        run: npm CI
+
+      - name: Build frontend
+        run: npm run build
+
+        env:
+            FRONTEND_URL: https://mern-fullstack-gpnx.vercel.app/
+            
+
+      
+
+
+
