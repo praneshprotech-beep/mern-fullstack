@@ -36,3 +36,75 @@ jobs:
         run: npm run build
         env:
           BACKEND_URL: https://mern-fullstack-1-80nm.onrender.com
+
+  # 2. Backend tests
+  backend-test:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    needs: frontend-build
+
+    defaults:
+      run:
+        working-directory: back-end
+
+    steps:
+      - name: Get project code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 29
+          cache: npm
+          cache-dependency-path: back-end/package-lock.json
+
+      - name: Install backend packages
+        run: npm ci
+
+      - name: Run backend tests
+        run: npm test
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          NODE_ENV: test
+
+  snyk-security:
+    name: Snyk Security Scan
+    runs-on: ubuntu-latest
+
+    needs: backend-test
+
+    steps:
+      - name: Get project code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 29
+
+      - name: Install Snyk
+        run: npm install -g snyk
+
+      # Install and scan frontend
+      - name: Install frontend dependencies
+        working-directory: front-end
+        run: npm ci
+
+      - name: Scan frontend
+        working-directory: front-end
+        run: snyk test --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # Install and scan backend
+      - name: Install backend dependencies
+        working-directory: back-end
+        run: npm ci
+
+      - name: Scan backend
+        working-directory: back-end
+        run: snyk test --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
